@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Develop on this machine, run on the Pi.
+#
+#   tools/pi sync          push this working tree to ~/control on the Pi
+#   tools/pi run CMD...    sync, then run CMD there under direnv (.envrc)
+#   tools/pi shell         sync, then an interactive shell in the checkout
+#
+# ~/control is a plain copy, not a git checkout. The sync never deletes there
+# and leaves the Pi's own files (ground_calib.npz, lac_calib.npz, out/, the .direnv venv)
+# alone. PG24_PI and PG24_PI_DIR override the host and directory.
+set -euo pipefail
+
+PI=${PG24_PI:-pi@pg24-tof-pi}
+DIR=${PG24_PI_DIR:-control}
+root=$(cd "$(dirname "$0")/.." && pwd)
+
+sync() {
+    rsync -rlt --itemize-changes \
+        --exclude .git/ --exclude .direnv/ --exclude __pycache__/ \
+        --exclude out/ --exclude photos/ --exclude ground_calib.npz --exclude lac_calib.npz --exclude firmware/target/ \
+        "$root/" "$PI:$DIR/" | grep -v '^\.' || true
+    # A new or changed .envrc is untrusted until allowed.
+    ssh "$PI" "cd $DIR && direnv allow"
+}
+
+remote() {
+    local tty=(); [[ -t 0 ]] && tty=(-t)
+    ssh "${tty[@]}" "$PI" "cd $DIR && direnv exec . $(printf '%q ' "$@")" \
+        2> >(grep -v 'direnv: \|pkgutil.find_loader' >&2)
+}
+
+case ${1:-} in
+    sync) sync ;;
+    run) shift; sync; remote "$@" ;;
+    shell) sync; remote bash -l ;;
+    *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+esac

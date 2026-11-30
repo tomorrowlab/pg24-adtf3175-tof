@@ -1,0 +1,8 @@
+# Direct link to the Pi (pg24-tof-pi is 192.168.75.1). DHCP kept so the port
+# still works on a LAN.
+[Match]
+Name=eth0
+
+[Network]
+Address=192.168.75.2/24
+DHCP=yes

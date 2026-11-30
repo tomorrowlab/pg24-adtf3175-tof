@@ -1,0 +1,7 @@
+# Python packages for the Pi's ~/control venv (aditofpython comes from the SDK
+# build via PYTHONPATH, not pip):  tools/pi run pip install -r requirements-pi.txt
+numpy
+matplotlib
+pyqtgraph
+PyQt6
+smbus2

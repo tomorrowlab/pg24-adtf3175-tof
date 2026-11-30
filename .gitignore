@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.direnv/
+
+# machine- and mounting-specific; regenerate with --calibrate / lac_sweep.py
+ground_calib.npz
+lac_calib.npz
+*.npz.bak
+
+# photos of the car (contain GPS EXIF)
+photos/
+
+# saved plots
+out/
